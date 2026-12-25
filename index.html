@@ -162,7 +162,8 @@
   <section class="panel">
       <h2>How it works</h2>
       <p class="hint" style="margin:0">Your browser fetches the player's public games straight from the
-      Chess.com public API — no password, no account, nothing stored on a server. We count how every loss
+      Chess.com public API — no password, no account. Searches (the username you enter) are logged
+      anonymously for stats via GoatCounter, which uses no cookies. We count how every loss
       happened, how much material you were up when the flag fell, and what your rating looks like if half
       those flagged wins had counted. New here? The stories behind the numbers are on the
       <a href="https://www.youtube.com/@WhyYouReallyLose" style="color:var(--accent)">Why You Really Lose</a>
@@ -460,6 +461,9 @@ async function analyse(username){
     var report = analyseGames(games, username);
     if(!report.counted) throw new Error('no-games');
     render(report);
+    if(window.goatcounter && goatcounter.count){
+      goatcounter.count({path:'analyse/'+username.toLowerCase(), title:'Analyse '+username, event:true});
+    }
     setStatus('Report for ' + username + ' — ' + fmt(report.counted) + ' games analysed.');
     try{ history.replaceState(null, '', '?u=' + encodeURIComponent(username)); }catch(_){ /* about:blank / sandboxed preview: skip URL update */ }
   }catch(e){
@@ -480,5 +484,6 @@ $('searchForm').addEventListener('submit', function(ev){
 var startUser = new URLSearchParams(location.search).get('u');
 if(startUser) $('username').value = startUser;
 </script>
+<script data-goatcounter="https://whyyoulose.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
