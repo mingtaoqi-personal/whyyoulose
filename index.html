@@ -6,17 +6,17 @@
 <title>Why You Really Lose — free Chess.com analyser</title>
 <link rel="canonical" href="https://whyyoulose.com/">
 <meta property="og:title" content="Why You Really Lose">
-<meta property="og:description" content="Enter a Chess.com username and see the headline: timeout losses and how often you were ahead when flagged. Full report is Pro.">
+<meta property="og:description" content="Enter a Chess.com username and find your biggest leak: clock, conversion, openings, tilt or matchups. Full five-dimension report is Pro.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://whyyoulose.com/">
 <meta name="theme-color" content="#0a1628">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%230a1628'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='%23ffd21f'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
-<meta name="description" content="Paste a Chess.com username and find out how you really lose: timeouts, winning positions flagged away, worst openings, and the rating hiding underneath.">
+<meta name="description" content="Paste a Chess.com username and find your biggest leak across five dimensions: clock, conversion, openings, tilt and matchups.">
 <style>
   :root{
     --bg:#0a1628; --panel:#101f38; --panel2:#16294a; --line:#27406b;
     --text:#f4f6fb; --muted:#a7b6cf; --accent:#ffd21f; --accent2:#ffd21f; --mint:#3ddc97;
-    --red:#ff4d4d; --blue:#57b6ff; --radius:14px;
+    --red:#ff4d4d; --blue:#57b6ff; --orange:#ff9f43; --radius:14px;
   }
   *{box-sizing:border-box}
   body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1b3560 0%,var(--bg) 55%);color:var(--text);
@@ -27,7 +27,7 @@
   .logo .flag{position:absolute;top:6px;right:8px;width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:16px solid var(--red)}
   h1{font-size:clamp(28px,5vw,42px);margin:10px 0 6px;letter-spacing:-.5px}
   h1 .hl{color:var(--accent)}
-  .tag{color:var(--muted);max-width:620px;margin:0 auto}
+  .tag{color:var(--muted);max-width:640px;margin:0 auto}
   .search{display:flex;gap:10px;justify-content:center;margin:26px auto 8px;max-width:560px;flex-wrap:wrap}
   .search input{flex:1;min-width:220px;padding:14px 16px;font-size:17px;border-radius:12px;border:1px solid var(--line);
                 background:var(--panel);color:var(--text);outline:none}
@@ -43,6 +43,7 @@
   .card .label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.8px}
   .card .big{font-size:clamp(34px,6vw,48px);font-weight:800;line-height:1.1;margin:6px 0 2px}
   .card .sub{color:var(--muted);font-size:14px}
+  .card .big.big-name{font-size:clamp(28px,5vw,40px);overflow-wrap:break-word}
   .big.red{color:var(--red)} .big.green{color:var(--mint)} .big.gold{color:var(--accent2)}
   section.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0}
   section.panel h2{margin:0 0 4px;font-size:21px}
@@ -69,6 +70,23 @@
   .pro button{padding:13px 26px;border-radius:12px;border:0;background:var(--accent2);color:#241b02;
               font-weight:800;font-size:16px;cursor:not-allowed;opacity:.75}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .dims{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:16px 0}
+  .dim{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+       border-radius:var(--radius);padding:18px}
+  .dim-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .dim h3{margin:0;font-size:19px}
+  .leak-score{font-size:26px;font-weight:800;white-space:nowrap}
+  .leak-score small{font-size:13px;color:var(--muted);font-weight:600}
+  .leak-bar{background:#07101f;border-radius:8px;height:10px;overflow:hidden;margin:10px 0 12px}
+  .leak-fill{height:100%;border-radius:8px}
+  .dim .dim-verdict{margin:0 0 12px}
+  .dim ul{list-style:none;margin:0;padding:0}
+  .dim li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+  .dim li span:first-child{color:var(--muted)}
+  .dim li span:last-child{font-weight:700;text-align:right}
+  .dim .note{color:var(--muted);font-size:13px;margin:12px 0 0}
+  .sev-high{color:var(--red)} .sev-mid{color:var(--orange)}
+  .sev-low{color:var(--accent2)} .sev-ok{color:var(--mint)} .sev-na{color:var(--muted)}
   @media(max-width:700px){.cols{grid-template-columns:1fr}.bar-row{grid-template-columns:88px 1fr 76px}}
   footer{color:var(--muted);text-align:center;font-size:13px;margin-top:34px}
   .hidden{display:none}
@@ -84,9 +102,9 @@
   <header>
     <div class="logo" aria-hidden="true">♞<span class="flag"></span></div>
     <h1>Why You <span class="hl">Really</span> Lose</h1>
-    <p class="tag">Your Chess.com rating isn't lying — but it isn't telling the whole story either.
-      Enter a username and we'll show the headline: how many games your clock cost you, and how
-      often you were winning when it did. The full report is Pro.</p>
+    <p class="tag">Everyone has a leak. Yours might be the clock — or conversion, openings, tilt or
+      matchups. Enter a Chess.com username and we'll name your biggest one. The full
+      five-dimension report is Pro.</p>
     <form class="search" id="searchForm">
       <input id="username" type="text" placeholder="Your Chess.com username"
              autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Chess.com username">
@@ -107,6 +125,13 @@
 
     <div class="locked-wrap">
     <div class="locked-content" aria-hidden="true">
+    <section class="panel">
+      <h2>Your five leaks</h2>
+      <p class="hint">Leak score 0–100: higher means a bigger leak. Scores blend the size of each
+      problem with how often it happens; a dimension needs enough games before it gets a score.</p>
+      <div class="dims" id="dimensionCards"></div>
+    </section>
+
     <div class="grid" id="lockedCards"></div>
 
     <section class="panel">
@@ -146,10 +171,11 @@
       <h2>The full report is Pro</h2>
       <div class="price">$5<span style="font-size:16px;color:var(--muted)">/month</span></div>
       <ul>
+        <li><strong>All five leaks scored</strong> — clock, conversion, openings, tilt and matchups, with the numbers behind each</li>
         <li><strong>The full report</strong> — by time class, every loss cause, best and worst openings, and the rating hiding underneath</li>
         <li><strong>12 months of history</strong> — free covers the headline from your last two monthly archives</li>
         <li><strong>Opening patches</strong> — the exact lines where your worst openings go wrong, with the fixes</li>
-        <li><strong>Weekly tracking</strong> — watch your timeout rate and estimated rating move week to week</li>
+        <li><strong>Weekly tracking</strong> — watch each leak score move week to week</li>
         <li><strong>Personal drills</strong> — tactics built from your own blunders</li>
       </ul>
       <button disabled title="Coming soon">Pro coming soon</button>
@@ -163,9 +189,11 @@
       <h2>How it works</h2>
       <p class="hint" style="margin:0">Your browser fetches the player's public games straight from the
       Chess.com public API — no password, no account. Searches (the username you enter) are logged
-      anonymously for stats via GoatCounter, which uses no cookies. We count how every loss
-      happened, how much material you were up when the flag fell, and what your rating looks like if half
-      those flagged wins had counted. New here? The stories behind the numbers are on the
+      anonymously for stats via GoatCounter, which uses no cookies. We score five leaks: the clock
+      (timeouts and time trouble), conversion (up material but no win), openings, tilt (after losses,
+      long sessions, late nights in your timezone) and matchups (stronger and weaker opponents, long
+      games, time classes). Material is a rough guide, not an engine verdict — being up a piece in a
+      lost position still counts as up material. New here? The stories behind the numbers are on the
       <a href="https://www.youtube.com/@WhyYouReallyLose" style="color:var(--accent)">Why You Really Lose</a>
       YouTube channel.</p>
     </section>
@@ -178,9 +206,14 @@
 
 <script>
 /*ANALYSIS-START*/
-/* Pure analysis logic — also exercised headlessly in Node against saved data. */
+/* Pure analysis logic — also exercised headlessly in Node against live API data. */
 var DRAW_RESULTS = {draw:1, agreed:1, repetition:1, stalemate:1, insufficient:1, timevsinsufficient:1, '50move':1};
 var PIECE_VALUES = {p:1, n:3, b:3, r:5, q:9, k:0};
+var LIVE_CLASSES = {bullet:1, blitz:1, rapid:1};
+var CLOCK_PARSE_CAP = 800; /* most recent live games only; PGN clock parsing is the costly part */
+
+function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+function pctOf(part, whole){ return whole ? 100 * part / whole : null; }
 
 function materialDiffFromFen(fen, colour){
   if(!fen) return null;
@@ -210,6 +243,37 @@ function openingName(game, colour){
   }
   if(!name) name = (game.eco ? game.eco + ' opening' : 'Unknown opening');
   return name + ' (' + (colour === 'white' ? 'White' : 'Black') + ')';
+}
+
+function moveCountFromPgn(pgn){
+  if(!pgn) return null;
+  var re = /\b(\d+)\.\s/g, m, last = null;
+  while((m = re.exec(pgn)) !== null) last = parseInt(m[1], 10);
+  return last;
+}
+
+/* Time trouble: share of the player's clocked moves at/under a threshold scaled
+   to the starting time (10% of initial, min 5s, max 30s). Clocks in the PGN
+   alternate White, Black, White... so parity picks out the player's moves. */
+function clockStatsFromPgn(pgn, colour){
+  if(!pgn || /\[SetUp "1"\]/.test(pgn)) return null;
+  var tc = pgn.match(/\[TimeControl "([^"]+)"\]/);
+  if(!tc) return null;
+  var initial = parseInt(tc[1].split('+')[0], 10);
+  if(!initial || initial > 3600) return null;
+  var threshold = clamp(initial * 0.1, 5, 30);
+  var re = /\[%clk (\d+):(\d\d):(\d\d(?:\.\d+)?)\]/g, m, idx = 0, moves = 0, trouble = 0;
+  var wantParity = colour === 'white' ? 0 : 1;
+  while((m = re.exec(pgn)) !== null){
+    if(idx % 2 === wantParity){
+      moves++;
+      var secs = (+m[1]) * 3600 + (+m[2]) * 60 + parseFloat(m[3]);
+      if(secs <= threshold) trouble++;
+    }
+    idx++;
+  }
+  if(moves < 5) return null;
+  return {moves: moves, troubleMoves: trouble, threshold: threshold};
 }
 
 function emptyBucket(){
@@ -267,9 +331,329 @@ function summarise(bucket){
   };
 }
 
+/* ---- dimension helpers ---- */
+function recScore(recs){
+  if(!recs.length) return null;
+  var pts = 0;
+  recs.forEach(function(r){ pts += r.score; });
+  return 100 * pts / recs.length;
+}
+function recExpected(recs){
+  var rated = recs.filter(function(r){ return r.ratingDiff !== null; });
+  if(!rated.length) return null;
+  var sum = 0;
+  rated.forEach(function(r){ sum += 1 / (1 + Math.pow(10, -r.ratingDiff / 400)); });
+  return 100 * sum / rated.length;
+}
+/* Weighted blend of 0-100 components; null components drop out and weights renormalise. */
+function blend(parts){
+  var wSum = 0, total = 0;
+  parts.forEach(function(p){
+    if(p.value === null || p.value === undefined || isNaN(p.value)) return;
+    total += clamp(p.value, 0, 100) * p.weight;
+    wSum += p.weight;
+  });
+  return wSum ? Math.round(total / wSum) : null;
+}
+function gapScore(gapPp, capPp){ /* positive gap = leak; capPp gap scores 100 */
+  if(gapPp === null || gapPp === undefined) return null;
+  return clamp(100 * gapPp / capPp, 0, 100);
+}
+function severityWord(score){
+  if(score === null) return 'not enough games';
+  if(score >= 65) return 'a big leak';
+  if(score >= 40) return 'a real leak';
+  if(score >= 20) return 'a minor leak';
+  return 'not your problem';
+}
+
+function clockDimension(recs, overall){
+  var clocked = recs.filter(function(r){ return r.clock; });
+  var clockMoves = 0, troubleMoves = 0;
+  clocked.forEach(function(r){ clockMoves += r.clock.moves; troubleMoves += r.clock.troubleMoves; });
+  var troublePct = pctOf(troubleMoves, clockMoves);
+  var enough = overall.games >= 20 && overall.losses >= 5;
+  var score = enough ? blend([
+    {value: overall.timeoutShareOfLosses, weight: 0.5},
+    {value: overall.timeoutLosses >= 5 ? overall.timeoutAheadPct : null, weight: 0.3},
+    {value: clockMoves >= 200 ? clamp(troublePct * 2.5, 0, 100) : null, weight: 0.2}
+  ]) : null;
+  return {
+    key: 'clock', name: 'Clock', score: score,
+    headline: overall.timeoutShareOfLosses.toFixed(0) + '% of losses on time',
+    headlineBig: overall.timeoutShareOfLosses.toFixed(0) + '%',
+    headlineSub: overall.timeoutLosses + ' timeout losses from ' + overall.losses + ' losses',
+    verdict: score === null ? 'Not enough games to score your clock yet.'
+      : overall.timeoutShareOfLosses >= 40
+        ? 'Your clock is ' + severityWord(score) + ': ' + overall.timeoutLosses + ' of ' +
+          overall.losses + ' losses were on time, and you were ahead on material in ' +
+          overall.timeoutAheadPct.toFixed(0) + '% of them.'
+        : 'The clock is ' + severityWord(score) + ': only ' + overall.timeoutShareOfLosses.toFixed(0) +
+          '% of your losses were timeouts.',
+    stats: [
+      ['Timeout losses', overall.timeoutLosses + ' of ' + overall.losses + ' losses (' +
+        overall.timeoutShareOfLosses.toFixed(1) + '%)'],
+      ['Ahead on material when flagged', overall.timeoutLosses
+        ? overall.timeoutAheadPct.toFixed(0) + '% (' + overall.timeoutAhead + ' games)' : '—'],
+      ['Avg material at the flag', overall.timeoutLosses
+        ? (overall.timeoutAvgMaterial > 0 ? '+' : '') + overall.timeoutAvgMaterial.toFixed(1) : '—'],
+      ['Moves in time trouble', troublePct === null ? '—'
+        : troublePct.toFixed(1) + '% of ' + clockMoves.toLocaleString('en-AU') +
+          ' clocked moves (' + clocked.length + ' games sampled)']
+    ],
+    note: 'Time trouble means at/under 10% of your starting time (min 5s, max 30s), from PGN clocks in your most recent ' +
+          CLOCK_PARSE_CAP + ' live games.'
+  };
+}
+
+function conversionDimension(recs){
+  var up = recs.filter(function(r){ return r.materialDiff !== null && r.materialDiff >= 3; });
+  /* Timeout losses while up belong to Clock, not Conversion — no double-counting
+     the same flagged wins in two dimensions. */
+  var upNonWins = up.filter(function(r){ return r.score < 1 && r.result !== 'timeout'; });
+  var upDraws = up.filter(function(r){ return r.score === 0.5; });
+  var upLosses = up.filter(function(r){ return r.score === 0 && r.result !== 'timeout'; });
+  var stalemateUp = recs.filter(function(r){
+    return r.result === 'stalemate' && r.materialDiff !== null && r.materialDiff >= 3; });
+  var resignedNotDown = recs.filter(function(r){
+    return r.result === 'resigned' && r.materialDiff !== null && r.materialDiff >= -1; });
+  var dropped = upDraws.length * 0.5 + upLosses.length;
+  var droppedPer100 = recs.length ? 100 * dropped / recs.length : null;
+  var nonWinRate = pctOf(upNonWins.length, up.length);
+  var score = up.length >= 10 ? blend([
+    {value: gapScore(nonWinRate, 33), weight: 0.6},
+    {value: gapScore(droppedPer100, 20), weight: 0.4}
+  ]) : null;
+  return {
+    key: 'conversion', name: 'Conversion', score: score,
+    headline: upNonWins.length + ' up-material games not won',
+    headlineBig: String(upNonWins.length),
+    headlineSub: 'from ' + up.length + ' games ending up a piece or more',
+    verdict: score === null ? 'Not enough up-material finishes to score conversion yet.'
+      : 'Conversion is ' + severityWord(score) + ': ' + upNonWins.length + ' of ' + up.length +
+        ' games where you ended up a piece or more still didn\'t become wins, dropping about ' +
+        dropped.toFixed(1) + ' points.',
+    stats: [
+      ['Ended up a piece+ (material ≥ +3)', up.length + ' games'],
+      ['Of those, not won (excl. timeouts)', upNonWins.length + ' (' + (nonWinRate === null ? '—' : nonWinRate.toFixed(0) + '%') +
+        ') — ' + upDraws.length + ' draws, ' + upLosses.length + ' losses'],
+      ['Stalemated while up a piece+', stalemateUp.length + ' games'],
+      ['Resigned while not down material', resignedNotDown.length + ' games'],
+      ['Points dropped from up positions', dropped.toFixed(1) + ' (' +
+        (droppedPer100 === null ? '—' : droppedPer100.toFixed(1) + ' per 100 games') + ')']
+    ],
+    note: 'Material at the final position only (P=1…Q=9), and timeout losses are excluded here because ' +
+          'Clock already counts them. Up material in a mating net still counts, so read it as ' +
+          '"didn\'t convert the material", not "threw a won game".'
+  };
+}
+
+function openingFamily(name){
+  /* ECOUrl names are full variations ("Sicilian Defense Najdorf Variation...");
+     group to the family so a normal sample reaches 10 games in a line. */
+  var colour = /\(White\)$/.test(name) ? ' (White)' : /\(Black\)$/.test(name) ? ' (Black)' : '';
+  var words = name.replace(/ \((White|Black)\)$/, '').split(' ');
+  var keywords = {Defense:1, Opening:1, Game:1, Attack:1, System:1, Gambit:1, Countergambit:1};
+  for(var i=0;i<words.length;i++){
+    if(keywords[words[i]]) return words.slice(0, i+1).join(' ') + colour;
+  }
+  return words.slice(0, 3).join(' ') + colour;
+}
+
+function openingsDimension(recs, openings){
+  var families = {};
+  openings.forEach(function(o){
+    var fam = openingFamily(o.name);
+    if(!families[fam]) families[fam] = {name:fam, games:0, wins:0, draws:0, losses:0};
+    var f = families[fam];
+    f.games += o.games; f.wins += o.wins; f.draws += o.draws; f.losses += o.losses;
+  });
+  var familyList = Object.keys(families).map(function(k){
+    var f = families[k];
+    f.scorePct = 100 * (f.wins + 0.5*f.draws) / f.games;
+    return f;
+  });
+  /* Shrink each opening toward 50% with a 10-game prior so a 10-game hot/cold
+     streak doesn't outrank a proven 100-game problem (selection bias). */
+  var candidates = familyList.filter(function(o){ return o.games >= 10; }).map(function(o){
+    var adj = 100 * (o.wins + 0.5 * o.draws + 5) / (o.games + 10);
+    return {name: o.name, games: o.games, wins: o.wins, draws: o.draws, losses: o.losses,
+            scorePct: o.scorePct, adjScorePct: adj};
+  }).sort(function(a, b){ return a.adjScorePct - b.adjScorePct; });
+  var worst = candidates.length ? candidates[0] : null;
+  var white = recs.filter(function(r){ return r.colour === 'white'; });
+  var black = recs.filter(function(r){ return r.colour === 'black'; });
+  var whiteScore = recScore(white), blackScore = recScore(black);
+  var colourGap = (white.length >= 20 && black.length >= 20)
+    ? Math.abs(whiteScore - blackScore) : null;
+  var score = worst ? blend([
+    {value: clamp((50 - worst.adjScorePct) * 2, 0, 100), weight: 0.7},
+    {value: gapScore(colourGap, 40), weight: 0.3}
+  ]) : null;
+  return {
+    key: 'openings', name: 'Openings', score: score,
+    headline: worst ? worst.scorePct.toFixed(0) + '% in ' + worst.name : 'no opening with 10+ games',
+    headlineBig: worst ? worst.scorePct.toFixed(0) + '%' : '—',
+    headlineSub: worst ? worst.wins + 'W/' + worst.draws + 'D/' + worst.losses + 'L over ' + worst.games + ' games'
+                       : 'play more of the same lines to get a read',
+    verdict: score === null ? 'No opening has 10+ games yet, so there is nothing to score.'
+      : 'Openings are ' + severityWord(score) + ': ' + worst.name + ' scores ' +
+        worst.scorePct.toFixed(0) + '% over ' + worst.games + ' games' +
+        (colourGap !== null && colourGap >= 10
+          ? ', and you score ' + colourGap.toFixed(0) + ' points better with ' +
+            (whiteScore > blackScore ? 'White' : 'Black') + ' than ' +
+            (whiteScore > blackScore ? 'Black' : 'White') + '.'
+          : '.'),
+    stats: [
+      ['Worst opening (10+ games)', worst ? worst.name : '—'],
+      ['Its score', worst ? worst.scorePct.toFixed(1) + '% (' + worst.wins + 'W/' + worst.draws +
+        'D/' + worst.losses + 'L, ' + worst.games + ' games)' : '—'],
+      ['Score as White', whiteScore === null ? '—' : whiteScore.toFixed(1) + '% (' + white.length + ' games)'],
+      ['Score as Black', blackScore === null ? '—' : blackScore.toFixed(1) + '% (' + black.length + ' games)']
+    ],
+    note: 'Openings are grouped to family level (all Sicilian Defense lines together, for example) and the ' +
+          'worst is ranked on a score shrunk toward 50% for small samples, so a short cold streak ' +
+          'doesn\'t beat a proven problem line. The tables below keep the detailed variation names.'
+  };
+}
+
+function tiltDimension(recs){
+  var live = recs.filter(function(r){ return LIVE_CLASSES[r.timeClass] && r.endTime; })
+                 .sort(function(a, b){ return a.endTime - b.endTime; });
+  var afterLoss = [], afterNonLoss = [], early = [], late = [], night = [], day = [];
+  var sessionPos = 0;
+  live.forEach(function(r, i){
+    var prev = i ? live[i - 1] : null;
+    var gap = prev ? r.endTime - prev.endTime : null;
+    sessionPos = (gap !== null && gap >= 0 && gap < 1800) ? sessionPos + 1 : 1;
+    r._sessionPos = sessionPos;
+    if(prev && gap !== null && gap >= 0 && gap < 3600){
+      if(prev.score === 0) afterLoss.push(r); else afterNonLoss.push(r);
+    }
+    if(sessionPos <= 5) early.push(r);
+    if(sessionPos >= 11) late.push(r);
+    var hour = new Date(r.endTime * 1000).getHours();
+    if(hour >= 22 || hour < 5) night.push(r);
+    else if(hour >= 9 && hour < 18) day.push(r);
+  });
+  function gapOf(a, b, minA, minB){
+    if(a.length < minA || b.length < minB) return null;
+    return recScore(b) - recScore(a); /* positive = a scores worse */
+  }
+  var tiltGap = gapOf(afterLoss, afterNonLoss, 15, 15);
+  var fadeGap = gapOf(late, early, 15, 15);
+  var nightGap = gapOf(night, day, 15, 15);
+  var score = blend([
+    {value: gapScore(tiltGap, 25), weight: 0.45},
+    {value: gapScore(fadeGap, 25), weight: 0.3},
+    {value: gapScore(nightGap, 25), weight: 0.25}
+  ]);
+  function stat(label, a, b, gap){
+    return [label, (a.length && b.length)
+      ? recScore(a).toFixed(0) + '% vs ' + recScore(b).toFixed(0) + '% (' + a.length + ' vs ' + b.length + ' games)'
+      : 'no games on one side (' + a.length + ' vs ' + b.length + ')'];
+  }
+  return {
+    key: 'tilt', name: 'Tilt', score: score,
+    headline: tiltGap !== null
+      ? recScore(afterLoss).toFixed(0) + '% after a loss vs ' + recScore(afterNonLoss).toFixed(0) + '% otherwise'
+      : 'not enough back-to-back live games',
+    headlineBig: tiltGap !== null ? recScore(afterLoss).toFixed(0) + '%' : '—',
+    headlineSub: 'score in the next game, within the hour',
+    verdict: score === null ? 'Not enough back-to-back live games to score tilt yet.'
+      : 'Tilt is ' + severityWord(score) + (tiltGap !== null && tiltGap >= 5
+          ? ': your score drops ' + tiltGap.toFixed(0) + ' points in the game straight after a loss.'
+          : fadeGap !== null && fadeGap >= 5
+            ? ': by game 11 of a sitting your score is ' + fadeGap.toFixed(0) + ' points below your first five.'
+            : nightGap !== null && nightGap >= 5
+              ? ': after 10pm you score ' + nightGap.toFixed(0) + ' points below your daytime level.'
+              : ': no big drop after losses, in long sessions or late at night.'),
+    stats: [
+      stat('After a loss vs after a win/draw', afterLoss, afterNonLoss, tiltGap),
+      stat('Games 11+ of a sitting vs games 1–5', late, early, fadeGap),
+      stat('Late night (10pm–5am) vs daytime (9am–6pm)', night, day, nightGap)
+    ],
+    note: 'Live games only (bullet/blitz/rapid), times in your timezone. A sitting is games ending under ' +
+          '30 minutes apart. Correlation, not proof: stronger opponents and longer time controls can skew it.'
+  };
+}
+
+function matchupsDimension(recs, byClass){
+  var higher = recs.filter(function(r){ return r.ratingDiff !== null && r.ratingDiff <= -100; });
+  var lower  = recs.filter(function(r){ return r.ratingDiff !== null && r.ratingDiff >= 100; });
+  var short  = recs.filter(function(r){ return r.moves !== null && r.moves < 25; });
+  var mid    = recs.filter(function(r){ return r.moves !== null && r.moves >= 25 && r.moves <= 40; });
+  var long   = recs.filter(function(r){ return r.moves !== null && r.moves > 40; });
+  function shortfall(group, min){
+    if(group.length < min) return null;
+    var exp = recExpected(group);
+    return exp === null ? null : exp - recScore(group);
+  }
+  var lowerShort = shortfall(lower, 15);
+  var higherShort = shortfall(higher, 15);
+  var lengthGap = (long.length >= 20 && short.length >= 20)
+    ? recScore(short) - recScore(long) : null;
+  var classNames = Object.keys(byClass).filter(function(tc){ return byClass[tc].games >= 30; });
+  var weakestClass = null, classGap = null;
+  if(classNames.length >= 2){
+    var sorted = classNames.slice().sort(function(a, b){ return byClass[a].scorePct - byClass[b].scorePct; });
+    weakestClass = sorted[0];
+    classGap = byClass[sorted[sorted.length - 1]].scorePct - byClass[weakestClass].scorePct;
+  }
+  var score = blend([
+    {value: gapScore(lowerShort, 20), weight: 0.4},
+    {value: gapScore(higherShort, 20), weight: 0.25},
+    {value: gapScore(lengthGap, 25), weight: 0.2},
+    {value: gapScore(classGap, 30), weight: 0.15}
+  ]);
+  function vsStat(label, group){
+    if(!group.length) return [label, 'no games'];
+    var exp = recExpected(group);
+    return [label, recScore(group).toFixed(0) + '% score' +
+      (exp === null ? '' : ' vs ' + exp.toFixed(0) + '% expected') + ' (' + group.length + ' games)'];
+  }
+  function lenStat(label, group){
+    return [label, group.length ? recScore(group).toFixed(0) + '% (' + group.length + ' games)' : 'no games'];
+  }
+  return {
+    key: 'matchups', name: 'Matchups', score: score,
+    headline: lower.length >= 15
+      ? recScore(lower).toFixed(0) + '% vs lower-rated opponents'
+      : higher.length >= 15
+        ? recScore(higher).toFixed(0) + '% vs higher-rated opponents'
+        : 'not enough rated mismatches',
+    headlineBig: lower.length >= 15 ? recScore(lower).toFixed(0) + '%'
+      : higher.length >= 15 ? recScore(higher).toFixed(0) + '%' : '—',
+    headlineSub: lower.length >= 15
+      ? 'expected ' + recExpected(lower).toFixed(0) + '% against players 100+ below you'
+      : 'against players 100+ rating points away',
+    verdict: score === null ? 'Not enough rated games against stronger and weaker opponents to score matchups yet.'
+      : 'Matchups are ' + severityWord(score) + (lowerShort !== null && lowerShort >= 5
+          ? ': you score ' + lowerShort.toFixed(0) + ' points below expectation against players rated 100+ below you. Those are the points to protect.'
+          : lengthGap !== null && lengthGap >= 5
+            ? ': past move 40 your score drops ' + lengthGap.toFixed(0) + ' points versus your short games.'
+            : weakestClass && classGap >= 10
+              ? ': ' + weakestClass + ' is your weakest time class by ' + classGap.toFixed(0) + ' points.'
+              : ': you score about what your rating predicts, whoever is opposite you.'),
+    stats: [
+      vsStat('Vs higher-rated (+100 or more)', higher),
+      vsStat('Vs lower-rated (−100 or more)', lower),
+      lenStat('Short games (under 25 moves)', short),
+      lenStat('Mid games (25–40 moves)', mid),
+      lenStat('Long games (over 40 moves)', long),
+      ['Weakest time class (30+ games)', weakestClass
+        ? weakestClass + ' at ' + byClass[weakestClass].scorePct.toFixed(0) + '% (' + byClass[weakestClass].games + ' games)'
+        : 'not enough games per class']
+    ],
+    note: 'Expected score uses the standard Elo formula on the ratings at game time. ' +
+          'Game length is the final move number from the PGN; long games also tend to mean stronger ' +
+          'opponents, so read the length split with that in mind.'
+  };
+}
+
 function analyseGames(games, username){
   username = String(username).trim().toLowerCase();
-  var overall = emptyBucket(), byClass = {}, openings = {};
+  var overall = emptyBucket(), byClass = {}, openings = {}, recs = [];
   var minTime = Infinity, maxTime = 0, counted = 0;
   games.forEach(function(g){
     if(!g || !g.white || !g.black) return;
@@ -285,22 +669,54 @@ function analyseGames(games, username){
     addGame(byClass[tc], g, username);
     var name = openingName(g, colour);
     if(!openings[name]) openings[name] = {name:name, games:0, wins:0, draws:0, losses:0};
-    var o = openings[name], res = g[colour].result;
+    var o = openings[name], me = g[colour], opp = g[colour === 'white' ? 'black' : 'white'];
+    var res = me.result;
     o.games++;
     if(res === 'win') o.wins++; else if(DRAW_RESULTS[res]) o.draws++; else o.losses++;
+    recs.push({
+      colour: colour, result: res,
+      score: res === 'win' ? 1 : DRAW_RESULTS[res] ? 0.5 : 0,
+      timeClass: tc, endTime: g.end_time || null, opening: name,
+      myRating: me.rating || null, oppRating: opp.rating || null,
+      ratingDiff: (me.rating && opp.rating) ? me.rating - opp.rating : null,
+      materialDiff: materialDiffFromFen(g.fen, colour),
+      moves: moveCountFromPgn(g.pgn),
+      clock: null, _pgn: g.pgn || null
+    });
   });
+  /* Clock parsing is the expensive part: most recent live games only. */
+  var liveRecs = recs.filter(function(r){ return LIVE_CLASSES[r.timeClass]; })
+                     .sort(function(a, b){ return (a.endTime || 0) - (b.endTime || 0); });
+  liveRecs.slice(-CLOCK_PARSE_CAP).forEach(function(r){
+    r.clock = clockStatsFromPgn(r._pgn, r.colour);
+  });
+  recs.forEach(function(r){ delete r._pgn; });
+
   var openingList = Object.keys(openings).map(function(k){
     var o = openings[k];
     o.scorePct = 100 * (o.wins + 0.5*o.draws) / o.games;
     return o;
-  }).filter(function(o){ return o.games >= 10; });
-  var worst = openingList.slice().sort(function(a,b){ return a.scorePct - b.scorePct || b.games - a.games; }).slice(0,5);
-  var best  = openingList.slice().sort(function(a,b){ return b.scorePct - a.scorePct || b.games - a.games; }).slice(0,5);
+  });
+  var rankedOpenings = openingList.filter(function(o){ return o.games >= 10; });
+  var worst = rankedOpenings.slice().sort(function(a,b){ return a.scorePct - b.scorePct || b.games - a.games; }).slice(0,5);
+  var best  = rankedOpenings.slice().sort(function(a,b){ return b.scorePct - a.scorePct || b.games - a.games; }).slice(0,5);
   var classes = {};
   Object.keys(byClass).forEach(function(tc){ classes[tc] = summarise(byClass[tc]); });
+  var overallSummary = summarise(overall);
+
+  var dimensions = [
+    clockDimension(recs, overallSummary),
+    conversionDimension(recs),
+    openingsDimension(recs, openingList),
+    tiltDimension(recs),
+    matchupsDimension(recs, classes)
+  ];
+  var scored = dimensions.filter(function(d){ return d.score !== null; })
+                         .sort(function(a, b){ return b.score - a.score; });
   return {username: username, counted: counted,
           periodStart: isFinite(minTime) ? minTime : null, periodEnd: maxTime || null,
-          overall: summarise(overall), byClass: classes, worstOpenings: worst, bestOpenings: best};
+          overall: overallSummary, byClass: classes, worstOpenings: worst, bestOpenings: best,
+          dimensions: dimensions, worstDimension: scored.length ? scored[0] : null};
 }
 /*ANALYSIS-END*/
 
@@ -311,38 +727,67 @@ function pct(n){ return n.toFixed(1).replace(/\.0$/,'') + '%'; }
 function signed(n){ return (n > 0 ? '+' : '') + n.toFixed(1).replace(/\.0$/,''); }
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function sevClass(score){
+  if(score === null) return 'sev-na';
+  if(score >= 65) return 'sev-high';
+  if(score >= 40) return 'sev-mid';
+  if(score >= 20) return 'sev-low';
+  return 'sev-ok';
+}
+function sevColor(score){
+  if(score === null) return 'var(--muted)';
+  if(score >= 65) return 'var(--red)';
+  if(score >= 40) return 'var(--orange)';
+  if(score >= 20) return 'var(--accent2)';
+  return 'var(--mint)';
+}
 
-function verdictHtml(r, detail){
+/* Free verdict: worst dimension only. No other dimension's numbers here. */
+function freeVerdictHtml(r){
+  var w = r.worstDimension;
+  if(!w){
+    return '<p><strong>Not enough games to call it.</strong> We analysed ' + fmt(r.counted) +
+      ' games, but no leak has a big enough sample to score yet. Play more rated games and check back.</p>';
+  }
+  return '<p><strong>Your biggest leak is ' + esc(w.name.toLowerCase()) + '</strong> — leak score ' +
+    '<strong>' + w.score + '/100</strong>. ' + esc(w.headline) + ' (' + esc(w.headlineSub) + ').</p>' +
+    '<p>That is one of five leaks we score: clock, conversion, openings, tilt and matchups. ' +
+    'The other four scores, and the numbers behind all five, are in the Pro report.</p>';
+}
+
+/* Locked detail verdict: the original clock/rating/opening story. */
+function detailVerdictHtml(r){
   var o = r.overall, parts = [];
-  if(!detail && o.timeoutShareOfLosses >= 50){
+  if(o.timeoutShareOfLosses >= 50){
     parts.push('<p><strong>Your clock is your biggest leak.</strong> ' + fmt(o.timeoutLosses) +
       ' of your ' + fmt(o.losses) + ' losses (' + pct(o.timeoutShareOfLosses) +
       ') were on time — not outplayed, just flagged.</p>');
-  } else if(!detail && o.timeoutShareOfLosses >= 25){
+  } else if(o.timeoutShareOfLosses >= 25){
     parts.push('<p><strong>The clock is costing you real points.</strong> ' + pct(o.timeoutShareOfLosses) +
       ' of your losses (' + fmt(o.timeoutLosses) + ' games) were timeouts.</p>');
-  } else if(!detail && o.losses){
+  } else if(o.losses){
     parts.push('<p><strong>Good news: the clock isn\'t your main problem.</strong> Only ' +
       pct(o.timeoutShareOfLosses) + ' of your losses were timeouts — your losses are mostly chess losses.</p>');
   }
-  if(!detail && o.timeoutLosses >= 10){
+  if(o.timeoutLosses >= 10){
     parts.push('<p>In <strong>' + pct(o.timeoutAheadPct) + '</strong> of those timeout losses you were ' +
       '<strong>ahead on material</strong> when the flag fell (average ' + signed(o.timeoutAvgMaterial) +
       ' points of material). Those weren\'t lost positions — they were won positions you ran out of time to convert.</p>');
   }
-  if(detail && o.ratingGainEstimate && o.ratingGainEstimate >= 20){
+  if(o.ratingGainEstimate && o.ratingGainEstimate >= 20){
     parts.push('<p>Win just <strong>half</strong> of those flagged games and your performance rating ' +
       'jumps from about <strong>' + fmt(o.perfRating) + '</strong> to about <strong>' +
       fmt(o.perfRatingIfHalfTimeoutsWon) + '</strong> — roughly <strong>+' + fmt(o.ratingGainEstimate) +
       ' points</strong> (estimate) without learning a single new opening. Play 1+1 or 2+1 instead of 1+0, ' +
       'and when you\'re up material under 15 seconds: stop hunting mate, trade pieces, push pawns, premove recaptures.</p>');
   }
-  if(detail && r.worstOpenings.length){
+  if(r.worstOpenings.length){
     var w = r.worstOpenings[0];
     parts.push('<p>Your sorest opening is <strong>' + esc(w.name) + '</strong> — ' + w.wins + 'W/' +
       w.draws + 'D/' + w.losses + 'L (' + pct(w.scorePct) + ' score) over ' + w.games +
       ' games. That one line is worth patching.</p>');
   }
+  if(!parts.length) parts.push('<p>No single story stands out in this sample yet.</p>');
   return parts.join('');
 }
 
@@ -356,26 +801,48 @@ function openingTable(el, list){
   el.innerHTML = html;
 }
 
+function dimensionCard(d){
+  var scoreHtml = d.score === null
+    ? '<div class="leak-score sev-na">—<small>/100</small></div>'
+    : '<div class="leak-score ' + sevClass(d.score) + '">' + d.score + '<small>/100</small></div>';
+  var bar = '<div class="leak-bar"><div class="leak-fill" style="width:' +
+            (d.score === null ? 0 : d.score) + '%;background:' + sevColor(d.score) + '"></div></div>';
+  var stats = d.stats.map(function(s){
+    return '<li><span>' + esc(s[0]) + '</span><span>' + esc(s[1]) + '</span></li>';
+  }).join('');
+  return '<div class="dim"><div class="dim-head"><h3>' + esc(d.name) + '</h3>' + scoreHtml + '</div>' +
+         bar + '<p class="dim-verdict">' + esc(d.verdict) + '</p><ul>' + stats + '</ul>' +
+         '<p class="note">' + esc(d.note) + '</p></div>';
+}
+
 function render(r){
-  var o = r.overall;
-  $('headlineCards').innerHTML =
+  var o = r.overall, w = r.worstDimension;
+  function card(label, big, cls, sub){
+    return '<div class="card"><div class="label">' + label + '</div><div class="big ' + cls + '">' +
+           big + '</div><div class="sub">' + sub + '</div></div>';
+  }
+  $('headlineCards').innerHTML = w
+    ? card('Your biggest leak', esc(w.name), 'big-name ' + sevClass(w.score),
+           'leak score ' + w.score + '/100 · ' + fmt(r.counted) + ' games analysed') +
+      card('The headline number', esc(w.headlineBig), 'gold',
+           esc(w.headline) + ' — ' + esc(w.headlineSub))
+    : card('Your biggest leak', 'Too early', 'big-name',
+           'not enough games to score any leak yet') +
+      card('Games analysed', fmt(r.counted), 'gold', 'play more rated games and check back');
+
+  $('dimensionCards').innerHTML = r.dimensions.map(dimensionCard).join('');
+  $('lockedCards').innerHTML =
     card('Timeout losses', fmt(o.timeoutLosses), 'red',
          pct(o.timeoutShareOfLosses) + ' of all ' + fmt(o.losses) + ' losses') +
     card('Ahead when flagged', pct(o.timeoutAheadPct), 'gold',
-         fmt(o.timeoutAhead) + ' won positions lost on time');
-  $('lockedCards').innerHTML =
+         fmt(o.timeoutAhead) + ' won positions lost on time') +
     card('Avg material in those', signed(o.timeoutAvgMaterial), '',
          'points of material at the flag (P=1…Q=9)') +
     card('Rating hiding underneath', o.perfRatingIfHalfTimeoutsWon ? '~' + fmt(o.perfRatingIfHalfTimeoutsWon) : '—', 'green',
          o.ratingGainEstimate ? 'est. +' + fmt(o.ratingGainEstimate) + ' if half the flags were wins' : 'estimate');
 
-  function card(label, big, cls, sub){
-    return '<div class="card"><div class="label">' + label + '</div><div class="big ' + cls + '">' +
-           big + '</div><div class="sub">' + sub + '</div></div>';
-  }
-
-  $('verdict').innerHTML = verdictHtml(r, false);
-  $('verdictDetail').innerHTML = verdictHtml(r, true);
+  $('verdict').innerHTML = freeVerdictHtml(r);
+  $('verdictDetail').innerHTML = detailVerdictHtml(r);
 
   if(r.periodStart){
     var d = function(ts){ return new Date(ts*1000).toLocaleDateString('en-AU',
@@ -417,8 +884,10 @@ function render(r){
   openingTable($('worstTable'), r.worstOpenings);
   openingTable($('bestTable'), r.bestOpenings);
 
-  var shareText = '♞ My clock cost me ' + fmt(o.timeoutLosses) + ' games — and I was ahead on material in ' +
-    pct(o.timeoutAheadPct) + ' of them. Think your clock is kinder? Run your username 👇';
+  var shareText = w
+    ? '♞ My biggest chess leak is ' + w.name.toLowerCase() + ' (' + w.score + '/100): ' +
+      w.headline + '. Think yours is smaller? Run your username 👇'
+    : '♞ I ran my Chess.com games through the leak analyser. Think your clock is kinder? Run your username 👇';
   $('shareCard').innerHTML =
     '<div class="label" style="color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-size:13px">Challenge a mate</div>' +
     '<div class="line">' + esc(shareText) + '</div>' +
