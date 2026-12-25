@@ -557,9 +557,17 @@ function tiltDimension(recs){
     key: 'tilt', name: 'Tilt', score: score,
     headline: tiltGap !== null
       ? recScore(afterLoss).toFixed(0) + '% after a loss vs ' + recScore(afterNonLoss).toFixed(0) + '% otherwise'
-      : 'not enough back-to-back live games',
-    headlineBig: tiltGap !== null ? recScore(afterLoss).toFixed(0) + '%' : '—',
-    headlineSub: 'score in the next game, within the hour',
+      : fadeGap !== null
+        ? recScore(late).toFixed(0) + '% by game 11+ of a sitting vs ' + recScore(early).toFixed(0) + '% in your first five'
+        : nightGap !== null
+          ? recScore(night).toFixed(0) + '% late at night vs ' + recScore(day).toFixed(0) + '% in the daytime'
+          : 'not enough back-to-back live games',
+    headlineBig: tiltGap !== null ? recScore(afterLoss).toFixed(0) + '%'
+      : fadeGap !== null ? recScore(late).toFixed(0) + '%'
+      : nightGap !== null ? recScore(night).toFixed(0) + '%' : '—',
+    headlineSub: tiltGap !== null ? 'score in the next game after a loss, within the hour'
+      : fadeGap !== null ? 'score from game 11 of a sitting onwards'
+      : nightGap !== null ? 'score after 10pm' : 'score in the next game, within the hour',
     verdict: score === null ? 'Not enough back-to-back live games to score tilt yet.'
       : 'Tilt is ' + severityWord(score) + (tiltGap !== null && tiltGap >= 5
           ? ': your score drops ' + tiltGap.toFixed(0) + ' points in the game straight after a loss.'
@@ -621,12 +629,24 @@ function matchupsDimension(recs, byClass){
       ? recScore(lower).toFixed(0) + '% vs lower-rated opponents'
       : higher.length >= 15
         ? recScore(higher).toFixed(0) + '% vs higher-rated opponents'
-        : 'not enough rated mismatches',
+        : lengthGap !== null
+          ? recScore(long).toFixed(0) + '% in long games (over 40 moves)'
+          : weakestClass
+            ? byClass[weakestClass].scorePct.toFixed(0) + '% in ' + weakestClass + ', your weakest time class'
+            : 'not enough rated mismatches',
     headlineBig: lower.length >= 15 ? recScore(lower).toFixed(0) + '%'
-      : higher.length >= 15 ? recScore(higher).toFixed(0) + '%' : '—',
+      : higher.length >= 15 ? recScore(higher).toFixed(0) + '%'
+      : lengthGap !== null ? recScore(long).toFixed(0) + '%'
+      : weakestClass ? byClass[weakestClass].scorePct.toFixed(0) + '%' : '—',
     headlineSub: lower.length >= 15
       ? 'expected ' + recExpected(lower).toFixed(0) + '% against players 100+ below you'
-      : 'against players 100+ rating points away',
+      : higher.length >= 15
+        ? 'expected ' + recExpected(higher).toFixed(0) + '% against players 100+ above you'
+        : lengthGap !== null
+          ? 'vs ' + recScore(short).toFixed(0) + '% in short games (under 25 moves)'
+          : weakestClass
+            ? 'your weakest time class (30+ games)'
+            : 'against players 100+ rating points away',
     verdict: score === null ? 'Not enough rated games against stronger and weaker opponents to score matchups yet.'
       : 'Matchups are ' + severityWord(score) + (lowerShort !== null && lowerShort >= 5
           ? ': you score ' + lowerShort.toFixed(0) + ' points below expectation against players rated 100+ below you. Those are the points to protect.'
