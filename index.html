@@ -88,7 +88,7 @@
       Enter a username and we'll show the headline: how many games your clock cost you, and how
       often you were winning when it did. The full report is Pro.</p>
     <form class="search" id="searchForm">
-      <input id="username" type="text" value="aichessbotplayer" placeholder="Chess.com username"
+      <input id="username" type="text" placeholder="Your Chess.com username"
              autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Chess.com username">
       <button id="analyseBtn" type="submit">Analyse</button>
     </form>
@@ -477,9 +477,8 @@ async function analyse(username){
 $('searchForm').addEventListener('submit', function(ev){
   ev.preventDefault(); analyse($('username').value);
 });
-var startUser = new URLSearchParams(location.search).get('u') || 'aichessbotplayer';
-$('username').value = startUser;
-analyse(startUser);
+var startUser = new URLSearchParams(location.search).get('u');
+if(startUser) $('username').value = startUser;
 </script>
 </body>
 </html>
