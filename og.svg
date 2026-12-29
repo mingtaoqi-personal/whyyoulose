@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3560"/><stop offset="1" stop-color="#0a1628"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#g)"/>
+<rect x="24" y="24" width="1152" height="582" fill="none" stroke="#ffd21f" stroke-width="6"/>
+<text x="600" y="175" text-anchor="middle" font-size="120" fill="#ffd21f">♞</text>
+<text x="600" y="265" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="64" fill="#f4f6fb">WHY YOU REALLY LOSE</text>
+<text x="600" y="340" text-anchor="middle" font-family="sans-serif" font-size="42" fill="#a7b6cf">You don't just lose at chess.</text>
+<text x="600" y="395" text-anchor="middle" font-family="sans-serif" font-size="42" fill="#a7b6cf">You lose at certain times, in certain moods,</text>
+<text x="600" y="450" text-anchor="middle" font-family="sans-serif" font-size="42" fill="#a7b6cf">against certain players.</text>
+<text x="600" y="520" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#3ddc97">Tilt · Matchups · Clock · Conversion · Openings — free</text>
+<text x="600" y="582" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="40" fill="#ffd21f">whyyoulose.com</text>
+</svg>
